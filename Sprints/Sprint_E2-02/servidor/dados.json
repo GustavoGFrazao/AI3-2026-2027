@@ -1,0 +1,26 @@
+{
+  "ocorrencias": [
+    {
+      "id": "0768f52c-54f9-4f9e-af66-c87d81730d7a",
+      "categoria": "buraco",
+      "descricao": "Buraco grande na estrada junto ao passeio",
+      "localizacao": {
+        "lat": 40.661,
+        "lng": -7.912
+      },
+      "temFotografia": false,
+      "fotografia": null,
+      "estado": "resolvida",
+      "comunicacoes": 3,
+      "criadaEm": "2026-11-30T15:39:16.575Z",
+      "atualizadaEm": "2026-11-30T16:37:01.474Z",
+      "versao": 4,
+      "cidadaos": [
+        "550e8400-e29b-41d4-a716-446655440000",
+        "123e4567-e89b-12d3-a456-426614174000",
+        "987e6543-e21b-43d4-b654-123456789012"
+      ]
+    }
+  ],
+  "versao": 4
+}
