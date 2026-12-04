@@ -51,3 +51,41 @@ Por isso, a deteção de duplicados deve ser feita também no servidor, que é r
 Sem OAuth, o cidadão é identificado pelo cabeçalho `X-Cidadao`, que contém um UUID. Se esse cabeçalho não estiver presente nos pedidos protegidos, o servidor responde com `401`. Com OAuth, a identificação do cidadão passa a estar associada à identidade autenticada, em vez de depender apenas da identificação anónima.
 
 Uma resposta de `GET /v1/ocorrencias/semelhantes` não deve ser servida da Cache API, porque depende da localização e da categoria indicadas no pedido e necessita de informação atualizada do servidor. Uma resposta em cache poderia estar desatualizada e apresentar ocorrências que já foram resolvidas ou que entretanto sofreram alterações. Por isso, este pedido deve ser feito diretamente ao servidor e não deve ser guardado na Cache API.
+
+## 3. Simulação de falhas
+
+### (a) Perda da primeira resposta
+
+Com SIMULAR_PERDA_RESPOSTA=1, foi enviado um POST para criar uma ocorrência.
+
+O servidor executou e guardou a operação, mas fechou a ligação antes de enviar a resposta.
+
+Ao repetir o mesmo pedido, com a mesma Idempotency-Key, o servidor devolveu:
+- HTTP 201 Created
+- Idempotent-Replayed: true
+
+A ocorrência manteve o mesmo ID e não foi criada uma duplicada.
+
+### (b) Simulação de respostas 503
+
+Com SIMULAR_503=2, foram enviados dois pedidos POST.
+
+Ambos devolveram:
+- HTTP 503 Service Unavailable
+- Retry-After: 2
+
+Depois dos dois pedidos, foi enviado um terceiro POST, que já não recebeu 503.
+
+O servidor respondeu HTTP 200 OK, com resultado ja-comunicada e comunicacoes = 1.
+
+## 4. Verificação dos cabeçalhos Cache-Control
+
+Foi aplicado um middleware global às rotas `/v1`, garantindo que todas as respostas da API incluem `Cache-Control: no-store`.
+
+Foram realizados os seguintes testes:
+
+- GET /v1/categorias: HTTP 200, Cache-Control: no-store.
+- POST /v1/ocorrencias: HTTP 201, Cache-Control: no-store.
+- POST /v1/ocorrencias/{id}/reforcos: HTTP 201, Cache-Control: no-store.
+
+Os testes confirmaram que as respostas não devem ser armazenadas na Cache API.

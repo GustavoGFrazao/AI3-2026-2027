@@ -43,6 +43,21 @@ const dados = carregarDados();
 // Armazenar pedidos idempotentes
 const idempotencias = new Map();
 
+// Controlar a simulação de perda da primeira resposta
+let perdaRespostaSimulada = false;
+
+function enviarResposta(req, res, status, resposta) {
+    if (
+        process.env.SIMULAR_PERDA_RESPOSTA === '1' &&
+        !perdaRespostaSimulada
+    ) {
+        perdaRespostaSimulada = true;
+        return req.socket.destroy();
+    }
+
+    return res.status(status).json(resposta);
+}
+
 
 // Verificar a chave de idempotência
 function verificarIdempotencia(req, res) {
@@ -120,6 +135,37 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json({ limit: '500kb' }));
+
+// Não guardar respostas da API na cache
+app.use('/v1', (req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+});
+
+// Simular respostas 503 nos próximos pedidos POST
+let pedidos503Restantes = Math.max(
+    0,
+    Number.parseInt(process.env.SIMULAR_503 || '0', 10) || 0
+);
+
+app.use((req, res, next) => {
+    if (
+        req.method === 'POST' &&
+        req.path.startsWith('/v1/') &&
+        pedidos503Restantes > 0
+    ) {
+        pedidos503Restantes--;
+
+        res.set('Retry-After', '2');
+
+        return res.status(503).json({
+            codigo: 'SERVICO_INDISPONIVEL',
+            mensagem: 'Serviço temporariamente indisponível. Tente novamente.'
+        });
+    }
+
+    next();
+});
 
 // Servir os ficheiros da PWA
 app.use(express.static(path.join(__dirname, 'public')));
@@ -208,23 +254,72 @@ app.get('/v1/ocorrencias/semelhantes', exigirCidadao, (req, res) => {
 });
 
 // 3. GET /v1/ocorrencias
-// 3. GET /v1/ocorrencias
 app.get('/v1/ocorrencias', (req, res) => {
-    res.json({
-        ocorrencias: dados.ocorrencias,
-        versao: dados.versao
-    });
+    const bbox = req.query.bbox;
+
+    if (!bbox) {
+        return res.status(400).json({
+            codigo: 'PARAMETROS_INVALIDOS',
+            mensagem: 'É necessário indicar os limites geográficos (bbox).'
+        });
+    }
+
+    const limites = bbox.split(',').map(Number);
+
+    if (
+        limites.length !== 4 ||
+        !limites.every(Number.isFinite)
+    ) {
+        return res.status(400).json({
+            codigo: 'PARAMETROS_INVALIDOS',
+            mensagem: 'Os limites geográficos são inválidos.'
+        });
+    }
+
+    const [minLng, minLat, maxLng, maxLat] = limites;
+
+    if (
+    limites[0] < -180 || limites[0] > 180 ||
+    limites[2] < -180 || limites[2] > 180 ||
+    limites[1] < -90 || limites[1] > 90 ||
+    limites[3] < -90 || limites[3] > 90 ||
+    minLng > maxLng || minLat > maxLat
+) {
+        return res.status(400).json({
+            codigo: 'PARAMETROS_INVALIDOS',
+            mensagem: 'Os limites geográficos são inválidos.'
+        });
+    }
+
+    const ocorrencias = dados.ocorrencias.filter(o =>
+        o.estado !== 'resolvida' &&
+        o.localizacao.lng >= minLng &&
+        o.localizacao.lng <= maxLng &&
+        o.localizacao.lat >= minLat &&
+        o.localizacao.lat <= maxLat
+    );
+
+    res.set('Cache-Control', 'no-store');
+    return res.status(200).json(ocorrencias);
 });
+
 
 // 4. POST /v1/ocorrencias
 app.post('/v1/ocorrencias', exigirCidadao, (req, res) => {
+    // Verificar a chave de idempotência
+    const infoIdempotencia = verificarIdempotencia(req, res);
+
+    if (!infoIdempotencia) {
+        return;
+    }
+
     const {
-    categoria,
-    descricao,
-    localizacao,
-    fotografia,
-    recusadas = []
-} = req.body;
+        categoria,
+        descricao,
+        localizacao,
+        fotografia,
+        recusadas = []
+    } = req.body;
 
     // Validar os dados recebidos
     const categoriaValida = CATEGORIAS.some(c => c.id === categoria);
@@ -250,33 +345,33 @@ app.post('/v1/ocorrencias', exigirCidadao, (req, res) => {
     }
 
     // Validar fotografia, quando enviada
-if (fotografia !== undefined) {
-    const prefixo = 'data:image/jpeg;base64,';
+    if (fotografia !== undefined) {
+        const prefixo = 'data:image/jpeg;base64,';
 
-    if (
-        typeof fotografia !== 'string' ||
-        !fotografia.startsWith(prefixo)
-    ) {
-        return res.status(400).json({
-            codigo: 'FOTOGRAFIA_INVALIDA',
-            mensagem: 'A fotografia deve estar no formato JPEG.'
-        });
+        if (
+            typeof fotografia !== 'string' ||
+            !fotografia.startsWith(prefixo)
+        ) {
+            return res.status(400).json({
+                codigo: 'FOTOGRAFIA_INVALIDA',
+                mensagem: 'A fotografia deve estar no formato JPEG.'
+            });
+        }
+
+        const imagemBase64 = fotografia.slice(prefixo.length);
+        const tamanhoFotografia = Buffer.from(imagemBase64, 'base64').length;
+
+        if (
+            !imagemBase64 ||
+            !/^[A-Za-z0-9+/]*={0,2}$/.test(imagemBase64) ||
+            tamanhoFotografia > 300 * 1024
+        ) {
+            return res.status(400).json({
+                codigo: 'FOTOGRAFIA_INVALIDA',
+                mensagem: 'A fotografia não pode ultrapassar 300 KB.'
+            });
+        }
     }
-
-    const imagemBase64 = fotografia.slice(prefixo.length);
-    const tamanhoFotografia = Buffer.from(imagemBase64, 'base64').length;
-
-    if (
-        !imagemBase64 ||
-        !/^[A-Za-z0-9+/]*={0,2}$/.test(imagemBase64) ||
-        tamanhoFotografia > 300 * 1024
-    ) {
-        return res.status(400).json({
-            codigo: 'FOTOGRAFIA_INVALIDA',
-            mensagem: 'A fotografia não pode ultrapassar 300 KB.'
-        });
-    }
-}
 
     // Procurar ocorrências semelhantes
     const candidatas = procurarSemelhantes(
@@ -285,75 +380,94 @@ if (fotografia !== undefined) {
         recusadas
     );
 
-    // Verificar se já existe uma ocorrência semelhante
-if (candidatas.length > 0) {
-    const ocorrencia = candidatas[0].ocorrencia;
+    // Se existir uma ocorrência semelhante
+    if (candidatas.length > 0) {
+        const ocorrencia = candidatas[0].ocorrencia;
 
-    // Verificar se este cidadão já comunicou a ocorrência
-    if ((ocorrencia.cidadaos || []).includes(req.cidadao)) {
-        return res.status(200).json({
-            resultado: 'ja-comunicada',
+        // Verificar se o cidadão já comunicou
+        if ((ocorrencia.cidadaos || []).includes(req.cidadao)) {
+            const resposta = {
+                resultado: 'ja-comunicada',
+                ocorrencia
+            };
+
+            guardarIdempotencia(infoIdempotencia, 200, resposta);
+
+            return enviarResposta(req, res, 200, resposta);
+        }
+
+        // Registar o novo cidadão
+        if (!ocorrencia.cidadaos) {
+            ocorrencia.cidadaos = [];
+        }
+
+        ocorrencia.cidadaos.push(req.cidadao);
+
+        // Atualizar comunicações, versão e data
+        ocorrencia.comunicacoes++;
+        dados.versao++;
+        ocorrencia.versao = dados.versao;
+        ocorrencia.atualizadaEm = new Date().toISOString();
+
+        guardarDados();
+
+        const resposta = {
+            resultado: 'reforcada',
             ocorrencia
-        });
+        };
+
+        guardarIdempotencia(infoIdempotencia, 200, resposta);
+
+        return enviarResposta(req, res, 200, resposta);
     }
-
-    // Registar o novo cidadão
-    if (!ocorrencia.cidadaos) {
-        ocorrencia.cidadaos = [];
-    }
-
-    ocorrencia.cidadaos.push(req.cidadao);
-
-    // Atualizar o número de comunicações
-    ocorrencia.comunicacoes++;
-
-    // Atualizar versão e data
-    dados.versao++;
-    ocorrencia.versao = dados.versao;
-    ocorrencia.atualizadaEm = new Date().toISOString();
-
-    guardarDados();
-
-    return res.status(200).json({
-        resultado: 'reforcada',
-        ocorrencia
-    });
-}
 
     // Criar uma nova ocorrência
-const agora = new Date().toISOString();
+    const agora = new Date().toISOString();
 
-dados.versao++;
+    dados.versao++;
 
-const novaOcorrencia = {
-    id: crypto.randomUUID(),
-    categoria,
-    descricao: descricao.trim(),
-    localizacao,
-    temFotografia: Boolean(fotografia),
-    fotografia: fotografia || null,
-    estado: 'por tratar',
-    comunicacoes: 1,
-    criadaEm: agora,
-    atualizadaEm: agora,
-    versao: dados.versao,
-    cidadaos: [req.cidadao]
-};
+    const novaOcorrencia = {
+        id: crypto.randomUUID(),
+        categoria,
+        descricao: descricao.trim(),
+        localizacao,
+        temFotografia: Boolean(fotografia),
+        fotografia: fotografia || null,
+        estado: 'por tratar',
+        comunicacoes: 1,
+        criadaEm: agora,
+        atualizadaEm: agora,
+        versao: dados.versao,
+        cidadaos: [req.cidadao]
+    };
 
-// Guardar a ocorrência
-dados.ocorrencias.push(novaOcorrencia);
-guardarDados();
+    // Guardar a ocorrência
+    dados.ocorrencias.push(novaOcorrencia);
+    guardarDados();
 
-// Responder com a ocorrência criada
-return res.status(201).json({
-    resultado: 'criada',
-    ocorrencia: novaOcorrencia
+    const resposta = {
+        resultado: 'criada',
+        ocorrencia: novaOcorrencia
+    };
+
+    guardarIdempotencia(infoIdempotencia, 201, resposta);
+
+    return enviarResposta(req, res, 201, resposta);
 });
 
-});
+
 
 // 5. POST /v1/ocorrencias/:id/reforcos
+
+ // 5. POST /v1/ocorrencias/:id/reforcos
 app.post('/v1/ocorrencias/:id/reforcos', exigirCidadao, (req, res) => {
+    // Verificar a chave de idempotência
+    const infoIdempotencia = verificarIdempotencia(req, res);
+
+    if (!infoIdempotencia) {
+        return;
+    }
+
     const { id } = req.params;
 
     // Procurar a ocorrência
@@ -377,10 +491,14 @@ app.post('/v1/ocorrencias/:id/reforcos', exigirCidadao, (req, res) => {
 
     // Verificar se o cidadão já comunicou
     if ((ocorrencia.cidadaos || []).includes(req.cidadao)) {
-        return res.status(200).json({
+        const resposta = {
             resultado: 'ja-comunicada',
             ocorrencia
-        });
+        };
+
+        guardarIdempotencia(infoIdempotencia, 200, resposta);
+
+        return enviarResposta(req, res, 200, resposta);
     }
 
     // Registar o cidadão
@@ -398,11 +516,16 @@ app.post('/v1/ocorrencias/:id/reforcos', exigirCidadao, (req, res) => {
 
     guardarDados();
 
-    return res.status(201).json({
+    const resposta = {
         resultado: 'reforcada',
         ocorrencia
-    });
+    };
+
+    guardarIdempotencia(infoIdempotencia, 201, resposta);
+
+    return enviarResposta(req, res, 201, resposta);
 });
+
 
 // 6. GET /v1/ocorrencias/:id/fotografia
 app.get('/v1/ocorrencias/:id/fotografia', (req, res) => {
