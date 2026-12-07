@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2563eb">
+
+    <title>Reporta</title>
+
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icones/icon-192.png">
+    <link rel="stylesheet" href="estilos.css">
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <script defer
+            src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+    </script>
+</head>
+
+<body>
+<header>
+    <h1>Reporta</h1>
+    <p>Comunicação de ocorrências no espaço público.</p>
+    <span id="estado-ligacao" role="status">
+            A verificar ligação...
+        </span>
+</header>
+
+<main>
+    <section>
+        <h2>Comunicar ocorrência</h2>
+
+        <form id="formulario-ocorrencia">
+
+            <label for="categoria">Categoria</label>
+            <select id="categoria" required>
+                <option value="">
+                    Selecionar categoria
+                </option>
+            </select>
+
+            <label for="descricao">Descrição</label>
+            <textarea
+                    id="descricao"
+                    minlength="10"
+                    maxlength="500"
+                    rows="5"
+                    placeholder="Descreve o problema encontrado..."
+                    required
+            ></textarea>
+
+            <small>Entre 10 e 500 caracteres.</small>
+
+            <label for="fotografia">
+                Fotografia (opcional)
+            </label>
+
+            <input
+                    type="file"
+                    id="fotografia"
+                    accept="image/*"
+                    capture="environment"
+            >
+
+            <img
+                    id="previsualizacao"
+                    alt="Fotografia selecionada"
+                    hidden
+            >
+
+            <p id="estado-fotografia"></p>
+
+            <h3>Localização</h3>
+
+            <button
+                    type="button"
+                    id="obter-localizacao"
+                    class="secundario"
+            >
+                Obter localização GPS
+            </button>
+
+            <p id="estado-localizacao">
+                Localização ainda não obtida.
+            </p>
+
+            <p id="aviso-precisao" role="status"></p>
+
+            <div id="mapa" hidden></div>
+
+            <button type="submit" id="comunicar">
+                Comunicar ocorrência
+            </button>
+
+            <p id="mensagem-formulario" role="status"></p>
+        </form>
+    </section>
+
+    <section id="secao-candidatas" hidden>
+        <h2>Ocorrências semelhantes</h2>
+
+        <p>
+            Foram encontrados problemas semelhantes
+            perto da localização indicada.
+        </p>
+
+        <div id="lista-candidatas"></div>
+    </section>
+
+    <section>
+        <h2>As minhas comunicações</h2>
+
+        <p id="estado-sincronizacao" role="status">
+            A verificar sincronização...
+        </p>
+
+        <button
+                type="button"
+                id="sincronizar"
+                class="secundario"
+        >
+            Sincronizar agora
+        </button>
+
+        <div id="lista-comunicacoes">
+            <p>A carregar comunicações...</p>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <p>Reporta — Aplicações para a Internet III</p>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

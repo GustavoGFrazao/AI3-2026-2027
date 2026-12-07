@@ -1,0 +1,197 @@
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #f1f5f9;
+    color: #1e293b;
+}
+
+header {
+    background-color: #2563eb;
+    color: white;
+    padding: 2rem;
+    text-align: center;
+}
+
+header h1 {
+    margin-top: 0;
+}
+
+#estado-ligacao {
+    display: inline-block;
+    padding: 8px 16px;
+    background-color: #1e40af;
+    border-radius: 20px;
+    font-size: 14px;
+}
+
+main {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 1rem;
+}
+
+section {
+    background-color: white;
+    padding: 2rem;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+h2 {
+    margin-top: 0;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+label {
+    font-weight: bold;
+    margin-top: 8px;
+}
+
+select,
+textarea,
+input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font: inherit;
+    background-color: white;
+}
+
+textarea {
+    resize: vertical;
+}
+
+small {
+    color: #64748b;
+}
+
+button {
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 12px 18px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #1d4ed8;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+button.secundario {
+    background-color: #475569;
+}
+
+button.secundario:hover {
+    background-color: #334155;
+}
+
+#previsualizacao {
+    max-width: 100%;
+    max-height: 250px;
+    object-fit: contain;
+    border-radius: 6px;
+}
+
+#mapa {
+    width: 100%;
+    height: 300px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+}
+
+#aviso-precisao {
+    color: #92400e;
+    font-weight: bold;
+}
+
+#lista-candidatas,
+#lista-comunicacoes {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.candidata,
+.comunicacao {
+    padding: 16px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background-color: #f8fafc;
+}
+
+.candidata img {
+    display: block;
+    max-width: 100%;
+    max-height: 200px;
+    margin-bottom: 12px;
+    border-radius: 6px;
+}
+
+.candidata button {
+    margin: 4px;
+}
+
+.pendente {
+    border-left: 5px solid #d97706;
+}
+
+.confirmada {
+    border-left: 5px solid #16a34a;
+}
+
+.erro {
+    border-left: 5px solid #dc2626;
+}
+
+footer {
+    text-align: center;
+    color: #64748b;
+    padding: 1rem;
+    font-size: 14px;
+}
+
+@media (max-width: 600px) {
+    header {
+        padding: 1.5rem 1rem;
+    }
+
+    main {
+        margin: 0;
+        padding: 12px;
+    }
+
+    section {
+        padding: 16px;
+    }
+
+    button {
+        width: 100%;
+    }
+
+    #mapa {
+        height: 250px;
+    }
+}

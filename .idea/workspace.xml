@@ -8,9 +8,26 @@
     <option name="selectedProviderName" value="8f013610-2b60-4c36-a988-b693adb560c2" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="31400af4-c674-4fa5-a0c6-c878b5d3a67d" name="ai3-2026-2027-1 Tarefa XML001" comment="Novas tarefas">
-      <change afterPath="$PROJECT_DIR$/Sprints/OPENAPI03/openapi03.url" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Sprints/SERVICEWORKER01/serviceworker01.url" afterDir="false" />
+    <list default="true" id="31400af4-c674-4fa5-a0c6-c878b5d3a67d" name="ai3-2026-2027-1 Tarefa XML001" comment="Implementar SERVICEWORKER02 com sincronização offline, testes e capturas">
+      <change afterPath="$PROJECT_DIR$/Sprints/Sprint_E2-03/registo.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Sprints/Sprint_E2-03/reporta.openapi.yaml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Sprints/Sprint_E2-03/servidor/.env.exemplo" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Sprints/Sprint_E2-03/servidor/.gitignore" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Sprints/Sprint_E2-03/servidor/geo.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Sprints/Sprint_E2-03/servidor/modelos.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Sprints/Sprint_E2-03/servidor/package-lock.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Sprints/Sprint_E2-03/servidor/package.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Sprints/Sprint_E2-03/servidor/public/app.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Sprints/Sprint_E2-03/servidor/public/bd.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Sprints/Sprint_E2-03/servidor/public/estilos.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Sprints/Sprint_E2-03/servidor/public/formulario.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Sprints/Sprint_E2-03/servidor/public/icones/icon-192.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Sprints/Sprint_E2-03/servidor/public/icones/icon-512.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Sprints/Sprint_E2-03/servidor/public/index.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Sprints/Sprint_E2-03/servidor/public/manifest.webmanifest" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Sprints/Sprint_E2-03/servidor/public/sincronizacao.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Sprints/Sprint_E2-03/servidor/public/sw.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Sprints/Sprint_E2-03/servidor/servidor.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
     </list>
     <list id="417bada4-994a-472a-b2c0-4d1c25b0b7e3" name="Changes" comment="Tarefa XML001" />
@@ -24,7 +41,19 @@
       <entry key="_/Users/cunha/Library/CloudStorage/Dropbox/Sincro3/ESTV/2025-2026/2026-2027/AI3/Repository" value="3Hu5FjcWGtdb8EPcenNCSiaRzYU" />
     </persistenceIdMap>
   </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="JavaScript File" />
+      </list>
+    </option>
+  </component>
   <component name="Git.Settings">
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$" value="master" />
+      </map>
+    </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
   <component name="GitHubPullRequestSearchHistory">{
@@ -33,12 +62,12 @@
     &quot;assignee&quot;: &quot;cunhaestgv&quot;
   }
 }</component>
-  <component name="GithubPullRequestsUISettings"><![CDATA[{
-  "selectedUrlAndAccountId": {
-    "url": "https://github.com/cunhaestgv/AI3-2026-2027",
-    "accountId": "a0e392a6-66b4-4d3a-b0b2-a79fc9081c32"
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/cunhaestgv/AI3-2026-2027&quot;,
+    &quot;accountId&quot;: &quot;a0e392a6-66b4-4d3a-b0b2-a79fc9081c32&quot;
   }
-}]]></component>
+}</component>
   <component name="MavenImportPreferences">
     <option name="generalSettings">
       <MavenGeneralSettings>
@@ -70,9 +99,11 @@
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
     "codeWithMe.voiceChat.enabledByDefault": "false",
     "copilot.chat.legacySessionMetadata.migrated": "true",
-    "git-widget-placeholder": "master",
+    "dart.analysis.tool.window.visible": "false",
+    "git-widget-placeholder": "Sprint__E2-03",
+    "git.auto.fetch.suggestion.counter": "1",
     "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "/Users/ci/Downloads/AI3-2026-2027/Sprints",
+    "last_opened_file_path": "C:/Users/spada/IdeaProjects/AI3-2026-2027/Sprints/Sprint_E2-03/servidor",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.jshint": "true",
     "node.js.detected.package.tslint": "true",
@@ -88,20 +119,23 @@
 }]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\spada\IdeaProjects\AI3-2026-2027\Sprints\Sprint_E2-03" />
+      <recent name="C:\Users\spada\IdeaProjects\AI3-2026-2027\Sprints\Sprint_E2-03\servidor" />
+      <recent name="C:\Users\spada\IdeaProjects\AI3-2026-2027\Sprints\Sprint_E2-01" />
       <recent name="$PROJECT_DIR$/Sprints" />
       <recent name="$PROJECT_DIR$/Sprints/JSON01" />
-      <recent name="$PROJECT_DIR$/Sprints/OPENAPI01" />
-      <recent name="$PROJECT_DIR$" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\spada\IdeaProjects\AI3-2026-2027\Sprints\Sprint_E2-03" />
+      <recent name="C:\Users\spada\IdeaProjects\AI3-2026-2027\Sprints" />
       <recent name="$PROJECT_DIR$/Tasks/XML001" />
     </key>
   </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-jdk-30f59d01ecdd-34e2839f716b-intellij.indexing.shared.core-IU-262.9437.185" />
-        <option value="bundled-js-predefined-d6986cc7102b-4abd2a77f808-JavaScript-IU-262.9437.185" />
+        <option value="bundled-jdk-30f59d01ecdd-a203e0a19954-intellij.indexing.shared.core-IU-262.10968.63" />
+        <option value="bundled-js-predefined-d6986cc7102b-4abd2a77f808-JavaScript-IU-262.10968.63" />
       </set>
     </attachedChunks>
   </component>
@@ -191,7 +225,8 @@
   <component name="VcsManagerConfiguration">
     <MESSAGE value="Tarefa XML001" />
     <MESSAGE value="Novas tarefas" />
-    <option name="LAST_COMMIT_MESSAGE" value="Novas tarefas" />
+    <MESSAGE value="Implementar SERVICEWORKER02 com sincronização offline, testes e capturas" />
+    <option name="LAST_COMMIT_MESSAGE" value="Implementar SERVICEWORKER02 com sincronização offline, testes e capturas" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />
